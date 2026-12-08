@@ -48,7 +48,7 @@ COURSES = [
 PAGES = ['Getting started', 'Concepts and examples', 'Practical applications', 'Summary and further reading']
 ACTIVITIES = ('p0', 'p1', 'p2', 'p3', 'quiz', 'h5p', 'cert')
 DEFAULTS = dict(users=6000, staff=30, courses=12, days=365, lti_share=.40,
-                seed=20261208, namespace='synthetic_ai', timezone='Europe/Berlin',
+                seed=20261208, namespace='synthetic_ai', timezone='Europe/Zurich',
                 h5p_maxscore=10, certificate_probability=.78)
 # Order is a dependency order. Every flush writes pending ancestors first.
 TABLES = '''course_categories course context course_sections page quiz h5pactivity
