@@ -1,0 +1,12 @@
+{
+  "users": 6000,
+  "staff": 30,
+  "courses": 12,
+  "days": 365,
+  "lti_share": 0.4,
+  "seed": 20261208,
+  "namespace": "synthetic_ai",
+  "timezone": "Europe/Berlin",
+  "h5p_maxscore": 10,
+  "certificate_probability": 0.78
+}
