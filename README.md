@@ -18,6 +18,12 @@ A custom dashboard plugin that provides additional functionality and information
 - User-specific data display
 - Integration with Moodle's existing systems
 
+### Interface
+![Dashboard interface](local_dashboards/ui_1.png)
+![Dashboard interface](local_dashboards/ui_2.png)
+![Dashboard interface](local_dashboards/ui_3.png)
+*Dashboard Interface*
+
 ## License
 
 This project is licensed under the GPL v3 License.
