@@ -19,9 +19,9 @@ A custom dashboard plugin that provides additional functionality and information
 - Integration with Moodle's existing systems
 
 ### Interface
-![Dashboard interface](local_dashboards/ui_1.png)
-![Dashboard interface](local_dashboards/ui_2.png)
-![Dashboard interface](local_dashboards/ui_3.png)
+![Dashboard interface](local_dashboard/ui_1.png)
+![Dashboard interface](local_dashboard/ui_2.png)
+![Dashboard interface](local_dashboard/ui_3.png)
 *Dashboard Interface*
 
 ## License
