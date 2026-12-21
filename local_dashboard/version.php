@@ -1,10 +1,10 @@
 <?php
-// This file defines the version information for the Moodle Platform Dashboard plugin.
+// This file contains metadata for the Moodle Platform Dashboard plugin.
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2023100100; // The current plugin version (Date: YYYYMMDDXX)
-$plugin->requires  = 2023041100; // Requires this Moodle version
-$plugin->component = 'local_dashboard'; // Full name of the plugin (used for diagnostics)
-$plugin->maturity  = MATURITY_STABLE; // Plugin maturity level
-$plugin->release   = '1.0.0'; // User-friendly version number
+$plugin->component = 'local_dashboard';
+$plugin->version = 2024122100;
+$plugin->requires = 2023100100;
+$plugin->maturity = MATURITY_STABLE;
+$plugin->release = 'v1.0.0';

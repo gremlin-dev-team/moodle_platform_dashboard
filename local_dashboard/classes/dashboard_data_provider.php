@@ -82,9 +82,9 @@ class dashboard_data_provider {
      * @return string
      */
     private function get_user_filter() {
-        // This would be implemented based on the actual Moodle database structure
-        // For now, we'll return a basic filter
-        return "u.deleted = 0";
+        // Filter for students with autoenrol or LTI enrolment methods
+        // This query joins user_enrolments with enrol to check the enrol method
+        return "u.deleted = 0 AND ue.status = 0 AND e.enrol IN ('auto', 'lti')";
     }
 
     /**
@@ -94,7 +94,12 @@ class dashboard_data_provider {
      */
     private function get_total_users() {
         global $DB;
-        return $DB->count_records('user', array('deleted' => 0));
+        $sql = "SELECT COUNT(DISTINCT u.id) 
+                FROM {user} u
+                JOIN {user_enrolments} ue ON u.id = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE " . $this->get_user_filter();
+        return $DB->count_records_sql($sql);
     }
 
     /**
@@ -104,9 +109,10 @@ class dashboard_data_provider {
      */
     private function get_total_enrolments() {
         global $DB;
-        $sql = "SELECT COUNT(*) FROM {user_enrolments} ue
+        $sql = "SELECT COUNT(*) 
+                FROM {user_enrolments} ue
                 JOIN {enrol} e ON ue.enrolid = e.id
-                WHERE ue.status = 0";
+                WHERE ue.status = 0 AND e.enrol IN ('auto', 'lti')";
         return $DB->count_records_sql($sql);
     }
 
@@ -118,8 +124,10 @@ class dashboard_data_provider {
     private function get_new_enrolments() {
         global $DB;
         $weekago = time() - (7 * 24 * 60 * 60);
-        $sql = "SELECT COUNT(*) FROM {user_enrolments}
-                WHERE timecreated >= ?";
+        $sql = "SELECT COUNT(*) 
+                FROM {user_enrolments} ue
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE ue.timecreated >= ? AND e.enrol IN ('auto', 'lti')";
         return $DB->count_records_sql($sql, array($weekago));
     }
 
@@ -153,7 +161,8 @@ class dashboard_data_provider {
         $sql = "SELECT AVG(c.timecompleted - ue.timecreated) as avg_time
                 FROM {course_completions} c
                 JOIN {user_enrolments} ue ON c.userid = ue.userid AND c.course = ue.courseid
-                WHERE c.timecompleted IS NOT NULL";
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE c.timecompleted IS NOT NULL AND e.enrol IN ('auto', 'lti')";
         $result = $DB->get_record_sql($sql);
         return $result ? $result->avg_time / 3600 : 0;
     }
@@ -173,7 +182,8 @@ class dashboard_data_provider {
         $sql = "SELECT COUNT(*) as completed
                 FROM {course_completions} c
                 JOIN {user_enrolments} ue ON c.userid = ue.userid AND c.course = ue.courseid
-                WHERE c.timecompleted IS NOT NULL";
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE c.timecompleted IS NOT NULL AND e.enrol IN ('auto', 'lti')";
         $result = $DB->get_record_sql($sql);
         return $result ? ($result->completed / $total_enrolments) * 100 : 0;
     }
@@ -192,7 +202,10 @@ class dashboard_data_provider {
 
         // Assuming customcert_issues table exists
         $sql = "SELECT COUNT(*) as issued
-                FROM {customcert_issues}";
+                FROM {customcert_issues} ci
+                JOIN {user_enrolments} ue ON ci.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE e.enrol IN ('auto', 'lti')";
         $result = $DB->get_record_sql($sql);
         return $result ? ($result->issued / $total_enrolments) * 100 : 0;
     }
@@ -216,7 +229,9 @@ class dashboard_data_provider {
                     COUNT(*) as count
                 FROM {grade_grades} g
                 JOIN {grade_items} gi ON g.itemid = gi.id
-                WHERE gi.itemtype = 'course'
+                JOIN {user_enrolments} ue ON g.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE gi.itemtype = 'course' AND e.enrol IN ('auto', 'lti')
                 GROUP BY 
                     CASE 
                         WHEN g.finalgrade >= 90 THEN '90-100%'
@@ -246,10 +261,12 @@ class dashboard_data_provider {
     private function get_active_users() {
         global $DB;
         $weekago = time() - (7 * 24 * 60 * 60);
-        $sql = "SELECT COUNT(DISTINCT userid) as active_users
-                FROM {logstore_standard_log}
-                WHERE timecreated >= ?
-                AND action != 'login'"; // Exclude pure login events
+        $sql = "SELECT COUNT(DISTINCT l.userid) as active_users
+                FROM {logstore_standard_log} l
+                JOIN {user_enrolments} ue ON l.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE l.timecreated >= ? AND e.enrol IN ('auto', 'lti')
+                AND l.action != 'login'"; // Exclude pure login events
         return $DB->count_records_sql($sql, array($weekago));
     }
 
@@ -263,8 +280,9 @@ class dashboard_data_provider {
         $two_weeks_ago = time() - (14 * 24 * 60 * 60);
         $sql = "SELECT COUNT(DISTINCT u.id) as at_risk_count
                 FROM {user} u
-                WHERE u.deleted = 0
-                AND u.lastaccess < ?";
+                JOIN {user_enrolments} ue ON u.id = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE u.deleted = 0 AND u.lastaccess < ? AND e.enrol IN ('auto', 'lti')";
         return $DB->count_records_sql($sql, array($two_weeks_ago));
     }
 
@@ -277,12 +295,14 @@ class dashboard_data_provider {
         global $DB;
         $weekago = time() - (7 * 24 * 60 * 60);
         $sql = "SELECT 
-                    userid,
+                    l.userid,
                     COUNT(*) as engagement_score
-                FROM {logstore_standard_log}
-                WHERE timecreated >= ?
-                AND action != 'login'
-                GROUP BY userid
+                FROM {logstore_standard_log} l
+                JOIN {user_enrolments} ue ON l.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE l.timecreated >= ? AND e.enrol IN ('auto', 'lti')
+                AND l.action != 'login'
+                GROUP BY l.userid
                 ORDER BY engagement_score DESC
                 LIMIT 10";
         return $DB->get_records_sql($sql, array($weekago));
@@ -296,13 +316,16 @@ class dashboard_data_provider {
     private function get_learning_time_heatmap() {
         global $DB;
         $sql = "SELECT 
-                    DAYOFWEEK(FROM_UNIXTIME(timecreated)) as day_of_week,
-                    HOUR(FROM_UNIXTIME(timecreated)) as hour_of_day,
+                    DAYOFWEEK(FROM_UNIXTIME(l.timecreated)) as day_of_week,
+                    HOUR(FROM_UNIXTIME(l.timecreated)) as hour_of_day,
                     COUNT(*) as activity_count
-                FROM {logstore_standard_log}
+                FROM {logstore_standard_log} l
+                JOIN {user_enrolments} ue ON l.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE e.enrol IN ('auto', 'lti')
                 GROUP BY 
-                    DAYOFWEEK(FROM_UNIXTIME(timecreated)),
-                    HOUR(FROM_UNIXTIME(timecreated))
+                    DAYOFWEEK(FROM_UNIXTIME(l.timecreated)),
+                    HOUR(FROM_UNIXTIME(l.timecreated))
                 ORDER BY day_of_week, hour_of_day";
         return $DB->get_records_sql($sql);
     }
@@ -318,7 +341,10 @@ class dashboard_data_provider {
                     COUNT(*) as total_attempts,
                     SUM(CASE WHEN qa.sumgrades > 0 THEN 1 ELSE 0 END) as passed_attempts
                 FROM {quiz_attempts} qa
-                JOIN {quiz} q ON qa.quiz = q.id";
+                JOIN {quiz} q ON qa.quiz = q.id
+                JOIN {user_enrolments} ue ON qa.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE e.enrol IN ('auto', 'lti')";
         return $DB->get_record_sql($sql);
     }
 
@@ -333,7 +359,10 @@ class dashboard_data_provider {
         $sql = "SELECT 
                     COUNT(*) as total_attempts,
                     SUM(CASE WHEN h5p.status = 'completed' THEN 1 ELSE 0 END) as completed_attempts
-                FROM {h5pactivity_attempts} h5p";
+                FROM {h5pactivity_attempts} h5p
+                JOIN {user_enrolments} ue ON h5p.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE e.enrol IN ('auto', 'lti')";
         return $DB->get_record_sql($sql);
     }
 
@@ -344,6 +373,11 @@ class dashboard_data_provider {
      */
     private function get_issued_certificates() {
         global $DB;
-        return $DB->count_records('customcert_issues');
+        $sql = "SELECT COUNT(*) as issued
+                FROM {customcert_issues} ci
+                JOIN {user_enrolments} ue ON ci.userid = ue.userid
+                JOIN {enrol} e ON ue.enrolid = e.id
+                WHERE e.enrol IN ('auto', 'lti')";
+        return $DB->count_records_sql($sql);
     }
 }

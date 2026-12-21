@@ -111,3 +111,11 @@ $settings->add(new admin_setting_configtext('local_dashboard/time_format',
 
 // Add the settings page to the admin tree
 $ADMIN->add('localplugins', $settings);
+
+// Add the dashboard page to the admin tree
+$ADMIN->add('local_dashboard', new admin_externalpage(
+    'local_dashboard',
+    get_string('pluginname', 'local_dashboard'),
+    new moodle_url('/local/dashboard/index.php'),
+    'local/dashboard:view'
+));
