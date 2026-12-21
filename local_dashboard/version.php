@@ -4,7 +4,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_dashboard';
-$plugin->version = 2024122100;
-$plugin->requires = 2023100100;
-$plugin->maturity = MATURITY_STABLE;
-$plugin->release = 'v1.0.0';
+$plugin->version   = 2026122102;
+$plugin->requires  = 2026100500;
+$plugin->maturity  = MATURITY_ALPHA;
+$plugin->release   = '0.1.0';

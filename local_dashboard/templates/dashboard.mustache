@@ -1,0 +1,178 @@
+{{!
+    This file is part of the local_dashboard plugin for Moodle.
+}}
+<div class="local-dashboard">
+    <p class="local-dashboard-caption">{{filtercaption}}</p>
+
+    <div class="local-dashboard-kpis">
+        {{#show_total_users}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{total_users_label}}</div>
+            <div class="local-dashboard-card-value">{{total_users}}</div>
+        </div>
+        {{/show_total_users}}
+        {{#show_total_enrolments}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{total_enrolments_label}}</div>
+            <div class="local-dashboard-card-value">{{total_enrolments}}</div>
+        </div>
+        {{/show_total_enrolments}}
+        {{#show_new_enrolments}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{new_enrolments_label}}</div>
+            <div class="local-dashboard-card-value">{{new_enrolments}}</div>
+        </div>
+        {{/show_new_enrolments}}
+        {{#show_average_time_to_completion}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{avg_completion_time_label}}</div>
+            <div class="local-dashboard-card-value">{{avg_completion_time}}</div>
+        </div>
+        {{/show_average_time_to_completion}}
+        {{#show_course_completion_rate}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{completion_rate_label}}</div>
+            <div class="local-dashboard-card-value">{{completion_rate}}</div>
+        </div>
+        {{/show_course_completion_rate}}
+        {{#show_certification_rate}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{certification_rate_label}}</div>
+            <div class="local-dashboard-card-value">{{certification_rate}}</div>
+        </div>
+        {{/show_certification_rate}}
+        {{#show_at_risk_students}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{at_risk_students_label}}</div>
+            <div class="local-dashboard-card-value">{{at_risk_students}}</div>
+        </div>
+        {{/show_at_risk_students}}
+        {{#show_engagement_score}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{engagement_score_label}}</div>
+            <div class="local-dashboard-card-value">{{engagement_score}}</div>
+        </div>
+        {{/show_engagement_score}}
+        {{#show_issued_certificates}}
+        <div class="local-dashboard-card">
+            <div class="local-dashboard-card-label">{{issued_certificates_label}}</div>
+            <div class="local-dashboard-card-value">{{issued_certificates}}</div>
+        </div>
+        {{/show_issued_certificates}}
+    </div>
+
+    <div class="local-dashboard-panels">
+        {{#show_most_viewed_activities}}
+        <section class="local-dashboard-panel local-dashboard-most-viewed">
+            <h3>{{most_viewed_label}}</h3>
+            {{#has_most_viewed}}
+            <div class="local-dashboard-table-wrap">
+            <table class="table table-sm local-dashboard-table">
+                <thead>
+                    <tr>
+                        <th class="local-dashboard-col-rank">#</th>
+                        <th>{{activity_label}}</th>
+                        <th>{{course_label}}</th>
+                        <th class="local-dashboard-col-type">{{type_label}}</th>
+                        <th class="text-end local-dashboard-col-views">{{views_label}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#most_viewed}}
+                    <tr>
+                        <td class="local-dashboard-col-rank">{{rank}}</td>
+                        <td>{{name}}</td>
+                        <td>{{course}}</td>
+                        <td class="local-dashboard-col-type">{{type}}</td>
+                        <td class="text-end local-dashboard-col-views">{{views}}</td>
+                    </tr>
+                    {{/most_viewed}}
+                </tbody>
+            </table>
+            </div>
+            {{/has_most_viewed}}
+            {{^has_most_viewed}}
+            <p class="local-dashboard-empty">{{nodata}}</p>
+            {{/has_most_viewed}}
+        </section>
+        {{/show_most_viewed_activities}}
+
+        {{#show_active_users}}
+        <section class="local-dashboard-panel">
+            <h3>{{active_users_label}}</h3>
+            <ul class="local-dashboard-list">
+                {{#active_users}}
+                <li>
+                    <span>{{label}}</span>
+                    <strong>{{value}}</strong>
+                </li>
+                {{/active_users}}
+            </ul>
+        </section>
+        {{/show_active_users}}
+
+        {{#show_quiz_attempt_success_rates}}
+        <section class="local-dashboard-panel">
+            <h3>{{quiz_attempts_label}}</h3>
+            <ul class="local-dashboard-list">
+                {{#quiz_attempts}}
+                <li>
+                    <span>{{label}}</span>
+                    <strong>{{value}}</strong>
+                </li>
+                {{/quiz_attempts}}
+            </ul>
+        </section>
+        {{/show_quiz_attempt_success_rates}}
+
+        {{#show_h5p_attempt_success_rates}}
+        <section class="local-dashboard-panel">
+            <h3>{{h5p_attempts_label}}</h3>
+            <ul class="local-dashboard-list">
+                {{#h5p_attempts}}
+                <li>
+                    <span>{{label}}</span>
+                    <strong>{{value}}</strong>
+                </li>
+                {{/h5p_attempts}}
+            </ul>
+        </section>
+        {{/show_h5p_attempt_success_rates}}
+    </div>
+
+    <div class="local-dashboard-charts">
+    {{#show_grade_distribution}}
+    <section class="local-dashboard-panel local-dashboard-chart-panel">
+        <h3>{{grade_distribution_label}}</h3>
+        <div class="local-dashboard-chart-body">
+            {{{grade_kde}}}
+        </div>
+    </section>
+    {{/show_grade_distribution}}
+
+    {{#show_learning_time_heatmap}}
+    <section class="local-dashboard-panel local-dashboard-chart-panel">
+        <h3>{{learning_time_label}}</h3>
+        {{#heatmap.hasdata}}
+        <div class="local-dashboard-chart-body local-dashboard-heatmap-wrap">
+            <div class="local-dashboard-heatmap">
+                <div></div>
+                {{#heatmap.columns}}
+                <div class="local-dashboard-heatmap-day">{{label}}</div>
+                {{/heatmap.columns}}
+                {{#heatmap.rows}}
+                <div class="local-dashboard-heatmap-hour">{{hour}}</div>
+                {{#cells}}
+                <div class="local-dashboard-heatmap-cell" title="{{title}}" style="background: {{background}};"></div>
+                {{/cells}}
+                {{/heatmap.rows}}
+            </div>
+        </div>
+        {{/heatmap.hasdata}}
+        {{^heatmap.hasdata}}
+        <p class="local-dashboard-empty">{{nodata}}</p>
+        {{/heatmap.hasdata}}
+    </section>
+    {{/show_learning_time_heatmap}}
+    </div>
+</div>
